@@ -35,6 +35,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
 button:disabled { cursor: default; }
 a { color: inherit; text-decoration: none; }
 [hidden] { display: none !important; }
+.shell[aria-busy="true"] #worlds, .shell[aria-busy="true"] .panel { visibility: hidden; }
 .shell { max-width: 1180px; margin: 0 auto; padding: 0 clamp(24px, 5.5vw, 80px) 38px; }
 .topbar { display: flex; align-items: center; justify-content: space-between; height: 85px; border-bottom: 1px solid var(--line); }
 .brand { font-size: 16px; font-weight: 650; letter-spacing: .12em; }
@@ -140,7 +141,7 @@ textarea { width: 100%; padding: 10px; resize: vertical; max-height: 26vh; color
   <title>圣诞树放映室</title>
 </head>
 <body data-world="sanrio" data-look="scene">
-  <div class="shell">
+  <div class="shell" aria-busy="true">
     <header class="topbar">
       <span class="brand"><span aria-hidden="true">✶</span> 圣诞树放映室</span>
       <nav id="worlds" aria-label="切换圣诞树">
@@ -3120,6 +3121,7 @@ const ChristmasArt = (() => {
     get("letter-text").textContent=wishes[world] || defaultWishes[world];updateLinks();get("wish-dialog").close();
   });
   configureTree();
+  document.querySelector(".shell").removeAttribute("aria-busy");
 })();
 
 </script>
