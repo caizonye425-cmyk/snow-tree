@@ -587,27 +587,32 @@ const ChristmasArt = (() => {
   function switchWorld() { showWorld(world === "sanrio" ? "disney" : "sanrio"); }
 
   let startPoint = null;
-  let wasSwipe = false;
+  let handledPointer = false;
   hit.addEventListener("pointerdown", event => {
     if (!event.isPrimary || event.button !== 0) return;
-    wasSwipe = false;
+    handledPointer = false;
     startPoint = { id: event.pointerId, x: event.clientX, y: event.clientY };
     hit.setPointerCapture(event.pointerId);
   });
-  hit.addEventListener("pointercancel", () => { startPoint = null; });
+  hit.addEventListener("pointercancel", event => {
+    if (startPoint && startPoint.id === event.pointerId) startPoint = null;
+  });
   hit.addEventListener("pointerup", event => {
     if (!startPoint || startPoint.id !== event.pointerId) return;
     const dx = event.clientX - startPoint.x;
     const dy = event.clientY - startPoint.y;
     startPoint = null;
+    handledPointer = true;
     if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.35) {
-      wasSwipe = true;
       switchWorld();
+    } else if (Math.hypot(dx, dy) <= 14) {
+      // Some mobile browsers omit click on the first tap after a swipe.
+      showCharacter();
     }
   });
   hit.addEventListener("click", event => {
-    if (!wasSwipe || event.detail === 0) showCharacter();
-    wasSwipe = false;
+    if (!handledPointer || (event.detail === 0 && !event.pointerType)) showCharacter();
+    handledPointer = false;
   });
   document.addEventListener("keydown", event => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
